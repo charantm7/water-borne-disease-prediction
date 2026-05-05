@@ -1,0 +1,15 @@
+{
+  "model_type": "Custom XGBoost Model",
+  "note": "Place water_model.pkl in the backend/ directory. This file is informational only.",
+  "feature_cols": [
+    "ph",
+    "Hardness",
+    "Solids",
+    "Chloramines",
+    "Sulfate",
+    "Conductivity",
+    "Organic_carbon",
+    "Trihalomethanes",
+    "Turbidity"
+  ]
+}

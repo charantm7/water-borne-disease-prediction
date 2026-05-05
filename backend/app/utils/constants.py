@@ -1,0 +1,155 @@
+WHO_RANGES = {
+    "ph": {
+        "label": "pH Level", "min": 6.5, "max": 8.5, "unit": "",
+        "description": "Acidity/alkalinity balance of water",
+    },
+    "Hardness": {
+        "label": "Hardness", "min": 0.0, "max": 300.0, "unit": "mg/L",
+        "description": "Concentration of calcium and magnesium salts",
+    },
+    "Solids": {
+        "label": "Total Dissolved Solids (TDS)", "min": 0.0, "max": 500.0, "unit": "ppm",
+        "description": "Total dissolved organic/inorganic material",
+    },
+    "Chloramines": {
+        "label": "Chloramines", "min": 0.0, "max": 4.0, "unit": "mg/L",
+        "description": "Disinfectant used to treat drinking water",
+    },
+    "Sulfate": {
+        "label": "Sulfate", "min": 0.0, "max": 250.0, "unit": "mg/L",
+        "description": "Naturally occurring mineral salt",
+    },
+    "Conductivity": {
+        "label": "Electrical Conductivity", "min": 0.0, "max": 800.0, "unit": "μS/cm",
+        "description": "Ability of water to conduct electrical current",
+    },
+    "Organic_carbon": {
+        "label": "Total Organic Carbon (TOC)", "min": 0.0, "max": 5.0, "unit": "mg/L",
+        "description": "Measure of organic compounds in water",
+    },
+    "Trihalomethanes": {
+        "label": "Trihalomethanes (THMs)", "min": 0.0, "max": 100.0, "unit": "μg/L",
+        "description": "By-products of water chlorination",
+    },
+    "Turbidity": {
+        "label": "Turbidity", "min": 0.0, "max": 5.0, "unit": "NTU",
+        "description": "Cloudiness or haziness caused by particles",
+    },
+}
+
+DISEASE_RULES = [
+    {
+        "name": "Microbial Contamination",
+        "pathogen": "Bacteria / Virus / Parasites",
+        "severity": "HIGH",
+        "symptoms": "Diarrhea, vomiting, fever, abdominal cramps",
+        "param": "Turbidity, Chloramines",
+        "trigger": lambda r: r.get("Turbidity", 0) > 5.0 or r.get("Chloramines", 0) < 0.5,
+    },
+    {
+        "name": "Protozoal Infection (Giardia/Cryptosporidium)",
+        "pathogen": "Giardia lamblia / Cryptosporidium",
+        "severity": "HIGH",
+        "symptoms": "Watery diarrhea, stomach cramps, nausea, dehydration",
+        "param": "Turbidity, Chloramines",
+        "trigger": lambda r: r.get("Turbidity", 0) > 1.0 and r.get("Chloramines", 0) < 1.0,
+    },
+    {
+        "name": "Cholera",
+        "pathogen": "Vibrio cholerae",
+        "severity": "HIGH",
+        "symptoms": "Severe watery diarrhea, vomiting, rapid dehydration",
+        "param": "Turbidity, Organic Carbon",
+        "trigger": lambda r: r.get("Turbidity", 0) > 4.0 or r.get("Organic_carbon", 0) > 2.0,
+    },
+    {
+        "name": "Typhoid Fever",
+        "pathogen": "Salmonella typhi",
+        "severity": "HIGH",
+        "symptoms": "Prolonged high fever, abdominal pain, rose-colored rash",
+        "param": "Turbidity, Chloramines",
+        "trigger": lambda r: r.get("Turbidity", 0) > 4.0 or r.get("Chloramines", 0) < 0.2,
+    },
+    {
+        "name": "Dysentery",
+        "pathogen": "Shigella / Entamoeba histolytica",
+        "severity": "HIGH",
+        "symptoms": "Bloody diarrhea, stomach cramps, fever, mucus in stool",
+        "param": "Turbidity, pH",
+        "trigger": lambda r: (r.get("Turbidity", 0) > 4.0 or
+                               r.get("ph", 7) < 6.5 or r.get("ph", 7) > 8.5),
+    },
+    {
+        "name": "Hepatitis A",
+        "pathogen": "Hepatitis A Virus (HAV)",
+        "severity": "HIGH",
+        "symptoms": "Jaundice, fatigue, nausea, liver inflammation, dark urine",
+        "param": "Organic Carbon, Turbidity",
+        "trigger": lambda r: r.get("Organic_carbon", 0) > 2.0 or r.get("Turbidity", 0) > 4.0,
+    },
+    {
+        "name": "Trihalomethane-Induced Cancer Risk",
+        "pathogen": "Chemical carcinogens (THMs)",
+        "severity": "HIGH",
+        "symptoms": "Long-term bladder, liver, and kidney cancer risk",
+        "param": "Trihalomethanes",
+        "trigger": lambda r: r.get("Trihalomethanes", 0) > 100.0,
+    },
+    {
+        "name": "Heavy Metal Poisoning (Arsenicosis)",
+        "pathogen": "Dissolved heavy metals / arsenic",
+        "severity": "MEDIUM",
+        "symptoms": "Skin lesions, numbness, peripheral neuropathy, cancer risk",
+        "param": "Total Dissolved Solids, Conductivity",
+        "trigger": lambda r: r.get("Solids", 0) > 1000 or r.get("Conductivity", 0) > 400,
+    },
+    {
+        "name": "Fluorosis",
+        "pathogen": "Excess fluoride (chemical)",
+        "severity": "MEDIUM",
+        "symptoms": "Dental mottling, skeletal fluorosis (chronic exposure)",
+        "param": "Conductivity, Solids",
+        "trigger": lambda r: r.get("Conductivity", 0) > 400 and r.get("Solids", 0) > 500,
+    },
+    {
+        "name": "Gastrointestinal Irritation",
+        "pathogen": "High sulfate concentration",
+        "severity": "LOW",
+        "symptoms": "Diarrhea, stomach upset, dehydration in sensitive individuals",
+        "param": "Sulfate",
+        "trigger": lambda r: r.get("Sulfate", 0) > 250,
+    },
+    {
+        "name": "Acid-Induced Metal Toxicity",
+        "pathogen": "Acidic water leaching metals",
+        "severity": "MEDIUM",
+        "symptoms": "Metallic taste, nausea, potential lead/copper poisoning",
+        "param": "pH",
+        "trigger": lambda r: r.get("ph", 7) < 6.5,
+    },
+    {
+        "name": "Alkaline Digestive Disruption",
+        "pathogen": "Alkaline imbalance",
+        "severity": "LOW",
+        "symptoms": "Nausea, vomiting, hand tremors, muscle twitching",
+        "param": "pH",
+        "trigger": lambda r: r.get("ph", 7) > 8.5,
+    },
+]
+
+RECOMMENDATIONS = {
+    "Turbidity": "Install multi-stage sediment filtration. Boil water before consumption.",
+    "Chloramines": "Ensure proper chloramination. Use activated carbon filters.",
+    "Organic_carbon": "Use reverse osmosis (RO) or UV treatment to reduce organic compounds.",
+    "Trihalomethanes": "Switch to chloramine or UV disinfection. Use activated carbon filter.",
+    "ph": "Neutralize with pH correction filters. Test and treat regularly.",
+    "Solids": "Use RO filtration system. Test for heavy metals.",
+    "Conductivity": "Use ion exchange or RO system to reduce dissolved ions.",
+    "Sulfate": "Use RO or anion exchange filter. Consult local water authority.",
+    "Hardness": "Install water softener or use ion exchange system.",
+    "general_safe": "Water appears safe. Maintain regular testing every 6 months.",
+    "general_unsafe": "Do NOT consume this water untreated. Seek alternative supply immediately.",
+    "boil": "Boil water vigorously for at least 1 minute before consumption.",
+    "ro_filter": "Install a certified reverse osmosis (RO) filtration system.",
+    "medical": "Consult a healthcare provider if you've consumed this water recently.",
+}
